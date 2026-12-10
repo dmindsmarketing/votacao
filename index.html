@@ -65,18 +65,18 @@ input:focus{outline:3px solid #dcab5c88;border-color:var(--gold)}
 <section id="s-intro">
   <img class="art" id="artIntro" alt="Melhores do Ano, Queiroz, Amaral, Loureiro e Farias Advocacia">
   <h1>Vote nos Melhores do Ano</h1>
-  <p class="sub">Use seu código individual para votar. Sua escolha é secreta.</p>
+  <p class="sub">Selecione seu nome para votar. Sua escolha é secreta.</p>
 </section>
 
 <section id="s-id" hidden>
   <h2>Identificação</h2>
-  <p class="sub">Digite o código individual entregue pela organização.</p>
+  <p class="sub">Selecione seu nome na lista. Não precisa de senha.</p>
   <form class="card" id="fid" novalidate>
 
-    <div class="f"><label for="codigo">Código individual</label><input id="codigo" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="36" required><div class="hint">Pode colar o código com ou sem hífens.</div></div>
+    <div class="f"><label for="eleitor">Seu nome</label><select id="eleitor" required disabled style="width:100%;min-height:50px;border-radius:10px;background:#120a06;color:#f5ead8;border:1px solid #dcab5c66;padding:0 12px;font:inherit"><option value="">Carregando…</option></select></div>
     <p class="msg" id="msg" role="alert"></p>
   </form>
-  <div class="lock"><span aria-hidden="true">🔒</span><span><b>Voto secreto.</b> Seus dados servem só para confirmar que você pode votar e que vota uma única vez. Ninguém fica sabendo em quem você votou.</span></div>
+  <div class="lock"><span aria-hidden="true">🔒</span><span><b>Voto secreto.</b> O nome selecionado não é enviado com o voto. O limite é um voto por navegador em cada rodada.</span></div>
 </section>
 
 <section id="s-quiz" hidden>
@@ -97,13 +97,13 @@ input:focus{outline:3px solid #dcab5c88;border-color:var(--gold)}
   <div class="seal" aria-hidden="true">✓</div>
   <h2 style="margin-top:22px">Validação confirmada.</h2>
   <p class="sub" id="okT">Seu voto foi registrado.</p>
-  <div class="lock" style="max-width:520px;margin:0 auto"><span aria-hidden="true">🔒</span><span><b>Seu voto é secreto.</b> Em quem você votou não é compartilhado com ninguém. Fica registrado apenas que a sua votação foi autenticada, e não é possível votar de novo.</span></div>
+  <div class="lock" style="max-width:520px;margin:0 auto"><span aria-hidden="true">🔒</span><span><b>Seu voto é secreto.</b> Em quem você votou não é compartilhado com ninguém. O mesmo navegador não pode registrar outro voto nesta rodada.</span></div>
 </section>
 
 <section id="s-stop" class="center" hidden>
   <div class="seal" aria-hidden="true">✓</div>
   <h2 style="margin-top:22px">Você já votou</h2>
-  <p class="sub">Encontramos o seu voto registrado. Cada pessoa pode votar uma única vez por rodada, e o voto não pode ser alterado. Se acha que é um engano, fale com a organização.</p>
+  <p class="sub">Este navegador já registrou um voto nesta rodada. O voto não pode ser alterado.</p>
 </section>
 
 </main>
@@ -151,27 +151,45 @@ function render(){
   back.hidden=true;next.hidden=true;
 }
 $("fid").addEventListener("submit",function(e){e.preventDefault();$("next").click()});
-var MSG={nao_encontrado:"Código não reconhecido. Confira e tente de novo ou fale com a organização.",ambiguo:"Encontramos mais de uma pessoa com esses dados. Fale com a organização.",encerrada:"A votação está encerrada.",sem_zona:"Seu cadastro está incompleto. Fale com a organização.",invalido:"Algo saiu errado no voto. Revise e tente de novo.",erro:"Não conseguimos conectar. Verifique a internet e tente de novo."};
+var MSG={nao_encontrado:"Não foi possível validar o navegador. Confira e tente de novo.",ambiguo:"Encontramos mais de uma pessoa com esses dados. Fale com a organização.",encerrada:"A votação está encerrada.",sem_zona:"Seu cadastro está incompleto. Fale com a organização.",invalido:"Algo saiu errado no voto. Revise e tente de novo.",erro:"Não conseguimos conectar. Verifique a internet e tente de novo."};
+function chaveNavegador(){
+  var k="qalf-votacao-publica-v1", id=localStorage.getItem(k);
+  if(!/^[a-f0-9]{32}$/.test(id||"")){
+    id=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+    localStorage.setItem(k,id); id=localStorage.getItem(k);
+  }
+  return id;
+}
+function lista(){
+  return fetch(API+"?api=nomes_publicos",{credentials:"omit",cache:"no-store"}).then(function(res){return res.json()}).then(function(r){
+    if(!Array.isArray(r)||!r.length)throw Error("Lista indisponível");
+    var el=$("eleitor");el.innerHTML='<option value="">Selecione seu nome</option>';
+    r.forEach(function(n,i){var o=document.createElement("option");o.value=i+1;o.textContent=n;el.appendChild(o)});el.disabled=false;
+  }).catch(function(){$("eleitor").innerHTML='<option value="">Lista indisponível</option>';$("msg").textContent="Não conseguimos carregar os nomes. Toque em Continuar para tentar novamente."});
+}
+lista();
 function identify(){
-  var codigo=$("codigo").value.toUpperCase().replace(/[\s-]/g,"");$("msg").textContent="";
-  if(!/^[0-9A-F]{16}$/.test(codigo)){$("msg").textContent="Confira o código individual recebido.";return}
+  $("msg").textContent="";
+  if($("eleitor").disabled){lista();return}
+  if(!$("eleitor").value){$("msg").textContent="Selecione seu nome.";return}
+  var id;try{id=chaveNavegador()}catch(e){$("msg").textContent="Permita o armazenamento deste site no navegador pra votar.";return}
   busy=true;render();
-  __post({acao:"verificar",codigo:codigo}).then(function(r){busy=false;
+  __post({acao:"entrada_publica",navegador:id}).then(function(r){busy=false;
     if(r.status==="ok"){
-      codigoAtual=codigo; $("codigo").value=""; rodada=r.rodada||"principal";
-      if(rodada==="desempate" && (!Array.isArray(r.categorias)||!r.categorias.length))throw new Error("Sem categorias");
+      codigoAtual=id; rodada=r.rodada;
+      if(rodada==="desempate" && (!Array.isArray(r.categorias)||!r.categorias.length))throw Error("Sem categorias");
       Q=rodada==="desempate"?r.categorias.map(function(c){return {t:c.t,s:"Desempate: escolha entre os finalistas."}}):baseQ;
       OPT=rodada==="desempate"?r.categorias.map(function(c){return c.o}):baseOPT;
       ans=Q.map(function(){return null}); fromRev=false; step="quiz"; i=0; render();
-    } else if(r.status==="ja_votou"){ $("codigo").value="";step="stop";render();show("s-stop"); }
+    }else if(r.status==="ja_votou"){step="stop";render();show("s-stop")}
     else{render();$("msg").textContent=MSG[r.status]||MSG.erro}
   }).catch(function(){busy=false;render();$("msg").textContent=MSG.erro});
 }
 function submit(){
   busy=true;render();$("msg2").textContent="";
-  __post({acao:rodada==="desempate"?"votar_desempate":"votar",codigo:codigoAtual,escolhas:ans}).then(function(r){busy=false;
-    if(r.status==="ok"){codigoAtual="";step="ok";render();$("okT").textContent=rodada==="desempate"?"Seu voto no desempate foi registrado.":"Seu voto foi registrado.";show("s-ok")}
-    else if(r.status==="ja_votou"){codigoAtual="";step="stop";render();show("s-stop")}
+  __post({acao:"voto_publico",navegador:codigoAtual,rodada:rodada,escolhas:ans}).then(function(r){busy=false;
+    if(r.status==="ok"){step="ok";render();$("okT").textContent=rodada==="desempate"?"Seu voto no desempate foi registrado.":"Seu voto foi registrado.";show("s-ok")}
+    else if(r.status==="ja_votou"){step="stop";render();show("s-stop")}
     else{render();$("msg2").textContent=MSG[r.status]||MSG.erro}
   }).catch(function(){busy=false;render();$("msg2").textContent=MSG.erro});
 }
@@ -179,7 +197,7 @@ $("opts").addEventListener("click",function(e){var b=e.target.closest(".opt");if
 $("rows").addEventListener("click",function(e){var b=e.target.closest(".row");if(!b)return;i=+b.dataset.i;fromRev=true;step="quiz";render()});
 $("next").addEventListener("click",function(){
   if(busy)return;
-  if(step==="intro"){step="id";render();setTimeout(function(){$("codigo").focus()},50);return}
+  if(step==="intro"){step="id";render();setTimeout(function(){$("eleitor").focus()},50);return}
   if(step==="id"){identify();return}
   if(step==="quiz"){if(!ans[i])return;if(fromRev||i===Q.length-1){fromRev=false;step="rev"}else i++;render();return}
   if(step==="rev"){submit()}
