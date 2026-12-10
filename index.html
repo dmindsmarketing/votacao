@@ -65,15 +65,15 @@ input:focus{outline:3px solid #dcab5c88;border-color:var(--gold)}
 <section id="s-intro">
   <img class="art" id="artIntro" alt="Melhores do Ano, Queiroz, Amaral, Loureiro e Farias Advocacia">
   <h1>Vote nos Melhores do Ano</h1>
-  <p class="sub">Sete categorias, uma escolha em cada. Primeiro, confirme quem é você. O seu voto é secreto.</p>
+  <p class="sub">Use seu código individual para votar. Sua escolha é secreta.</p>
 </section>
 
 <section id="s-id" hidden>
   <h2>Identificação</h2>
-  <p class="sub">Digite o seu nome e a sua data de nascimento para validar o seu voto.</p>
+  <p class="sub">Digite o código individual entregue pela organização.</p>
   <form class="card" id="fid" novalidate>
-    <div class="f"><label for="nome">Seu nome</label><input id="nome" autocomplete="name" autocapitalize="words" required></div>
-    <div class="f"><label for="nasc">Data de nascimento</label><input id="nasc" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" required><div class="hint">Exemplo: 05/03/1994</div></div>
+
+    <div class="f"><label for="codigo">Código individual</label><input id="codigo" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="36" required><div class="hint">Pode colar o código com ou sem hífens.</div></div>
     <p class="msg" id="msg" role="alert"></p>
   </form>
   <div class="lock"><span aria-hidden="true">🔒</span><span><b>Voto secreto.</b> Seus dados servem só para confirmar que você pode votar e que vota uma única vez. Ninguém fica sabendo em quem você votou.</span></div>
@@ -103,7 +103,7 @@ input:focus{outline:3px solid #dcab5c88;border-color:var(--gold)}
 <section id="s-stop" class="center" hidden>
   <div class="seal" aria-hidden="true">✓</div>
   <h2 style="margin-top:22px">Você já votou</h2>
-  <p class="sub">Encontramos o seu voto registrado. Cada pessoa pode votar uma única vez, e o voto não pode ser alterado. Se acha que é um engano, fale com a organização.</p>
+  <p class="sub">Encontramos o seu voto registrado. Cada pessoa pode votar uma única vez por rodada, e o voto não pode ser alterado. Se acha que é um engano, fale com a organização.</p>
 </section>
 
 </main>
@@ -130,7 +130,7 @@ function img(n){return (window.IMG||{})[ALIAS[n]||key(n)]||""}
 function nice(n){return n.toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()})}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
-var ans=Q.map(function(){return null}),step="intro",i=0,fromRev=false,who={nome:"",nasc:""},busy=false;
+var ans=Q.map(function(){return null}),step="intro",i=0,fromRev=false,codigoAtual="",rodada="principal",baseQ=Q,baseOPT=OPT,busy=false;
 $("artIntro").src=(window.IMG||{}).campanha||"";
 function show(id){["s-intro","s-id","s-quiz","s-rev","s-ok","s-stop"].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
 function render(){
@@ -150,35 +150,36 @@ function render(){
     next.textContent=busy?"Registrando…":"Confirmar voto";return}
   back.hidden=true;next.hidden=true;
 }
-function maskDate(v){v=v.replace(/\D/g,"").slice(0,8);if(v.length>4)return v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);if(v.length>2)return v.slice(0,2)+"/"+v.slice(2);return v}
-$("nasc").addEventListener("input",function(e){e.target.value=maskDate(e.target.value)});
 $("fid").addEventListener("submit",function(e){e.preventDefault();$("next").click()});
-function validDate(s){var m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return false;var d=new Date(+m[3],m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==m[2]-1&&+m[3]>1900&&d<new Date()}
-var MSG={nao_encontrado:"Não encontramos esse nome com essa data de nascimento. Confira e tente de novo, ou fale com a organização.",ambiguo:"Encontramos mais de uma pessoa com esses dados. Fale com a organização.",encerrada:"A votação está encerrada.",sem_zona:"Seu cadastro está incompleto. Fale com a organização.",invalido:"Algo saiu errado no voto. Revise e tente de novo.",erro:"Não conseguimos conectar. Verifique a internet e tente de novo."};
+var MSG={nao_encontrado:"Código não reconhecido. Confira e tente de novo ou fale com a organização.",ambiguo:"Encontramos mais de uma pessoa com esses dados. Fale com a organização.",encerrada:"A votação está encerrada.",sem_zona:"Seu cadastro está incompleto. Fale com a organização.",invalido:"Algo saiu errado no voto. Revise e tente de novo.",erro:"Não conseguimos conectar. Verifique a internet e tente de novo."};
 function identify(){
-  var nome=$("nome").value.trim(),nasc=$("nasc").value.trim();$("msg").textContent="";
-  if(nome.length<2){$("msg").textContent="Digite o seu nome.";return}
-  if(!validDate(nasc)){$("msg").textContent="Digite a data no formato dd/mm/aaaa.";return}
+  var codigo=$("codigo").value.toUpperCase().replace(/[\s-]/g,"");$("msg").textContent="";
+  if(!/^[0-9A-F]{16}$/.test(codigo)){$("msg").textContent="Confira o código individual recebido.";return}
   busy=true;render();
-  google.script.run.withSuccessHandler(function(r){busy=false;
-    if(r.status==="ok"){who={nome:nome,nasc:nasc};step="quiz";i=0;render()}
-    else if(r.status==="ja_votou"){step="stop";render();show("s-stop")}
+  __post({acao:"verificar",codigo:codigo}).then(function(r){busy=false;
+    if(r.status==="ok"){
+      codigoAtual=codigo; $("codigo").value=""; rodada=r.rodada||"principal";
+      if(rodada==="desempate" && (!Array.isArray(r.categorias)||!r.categorias.length))throw new Error("Sem categorias");
+      Q=rodada==="desempate"?r.categorias.map(function(c){return {t:c.t,s:"Desempate: escolha entre os finalistas."}}):baseQ;
+      OPT=rodada==="desempate"?r.categorias.map(function(c){return c.o}):baseOPT;
+      ans=Q.map(function(){return null}); fromRev=false; step="quiz"; i=0; render();
+    } else if(r.status==="ja_votou"){ $("codigo").value="";step="stop";render();show("s-stop"); }
     else{render();$("msg").textContent=MSG[r.status]||MSG.erro}
-  }).withFailureHandler(function(){busy=false;render();$("msg").textContent=MSG.erro}).verificar(nome,nasc);
+  }).catch(function(){busy=false;render();$("msg").textContent=MSG.erro});
 }
 function submit(){
   busy=true;render();$("msg2").textContent="";
-  google.script.run.withSuccessHandler(function(r){busy=false;
-    if(r.status==="ok"){step="ok";render();$("okT").textContent="Obrigado, "+r.primeiroNome+". Seu voto foi registrado.";show("s-ok")}
-    else if(r.status==="ja_votou"){step="stop";render();show("s-stop")}
+  __post({acao:rodada==="desempate"?"votar_desempate":"votar",codigo:codigoAtual,escolhas:ans}).then(function(r){busy=false;
+    if(r.status==="ok"){codigoAtual="";step="ok";render();$("okT").textContent=rodada==="desempate"?"Seu voto no desempate foi registrado.":"Seu voto foi registrado.";show("s-ok")}
+    else if(r.status==="ja_votou"){codigoAtual="";step="stop";render();show("s-stop")}
     else{render();$("msg2").textContent=MSG[r.status]||MSG.erro}
-  }).withFailureHandler(function(){busy=false;render();$("msg2").textContent=MSG.erro}).votar(who.nome,who.nasc,ans);
+  }).catch(function(){busy=false;render();$("msg2").textContent=MSG.erro});
 }
 $("opts").addEventListener("click",function(e){var b=e.target.closest(".opt");if(!b)return;ans[i]=b.dataset.n;render()});
 $("rows").addEventListener("click",function(e){var b=e.target.closest(".row");if(!b)return;i=+b.dataset.i;fromRev=true;step="quiz";render()});
 $("next").addEventListener("click",function(){
   if(busy)return;
-  if(step==="intro"){step="id";render();setTimeout(function(){$("nome").focus()},50);return}
+  if(step==="intro"){step="id";render();setTimeout(function(){$("codigo").focus()},50);return}
   if(step==="id"){identify();return}
   if(step==="quiz"){if(!ans[i])return;if(fromRev||i===Q.length-1){fromRev=false;step="rev"}else i++;render();return}
   if(step==="rev"){submit()}
