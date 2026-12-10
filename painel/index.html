@@ -96,7 +96,7 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;color:var(--gold2);line-height:1.1;mar
     <div id="res"></div>
   </section>
 
-  <p class="foot">Voto secreto: o painel mostra totais por zona, nunca quem votou em quem. Atualiza sozinho a cada 30 segundos.</p>
+  <p class="foot">O painel mostra os totais, sem relacionar nomes às escolhas. Atualiza sozinho a cada 30 segundos.</p>
 </main>
 
 <script>
@@ -116,7 +116,9 @@ function draw(){
   var st=$("status");st.className="chip"+(D.aberta?"":" off");
   st.querySelector("span").textContent=D.aberta?"Votação aberta":D.desempate&&D.desempate.aberto?"Desempate aberto":"Votação encerrada";
   $("upd").textContent="Atualizado em "+D.atualizado;
-  $("tot").innerHTML=esc(D.votaram)+' <small>de '+esc(D.aptos)+' eleitores votaram · '+pct(D.votaram,D.aptos)+'%</small>';
+  $("zonas").closest("section").hidden=!!D.publica;
+  $("tot").innerHTML=D.publica?esc(D.votaram)+' <small>votos nesta rodada pública</small>':esc(D.votaram)+' <small>de '+esc(D.aptos)+' eleitores votaram · '+pct(D.votaram,D.aptos)+'%</small>';
+  $("totBar").parentElement.hidden=!!D.publica;
   $("totBar").style.width=pct(D.votaram,D.aptos)+"%";
   $("zonas").innerHTML=D.zonas.map(function(z,i){
     return '<div class="z"><div class="k">Zona '+(i+1)+'</div><div class="nm">'+esc(z.nome)+'</div><div class="v"><b>'+z.votaram+'</b> de '+z.aptos+' votaram</div><div class="track"><i style="width:'+pct(z.votaram,z.aptos)+'%"></i></div></div>';
@@ -135,7 +137,7 @@ function draw(){
     }).join('');
   }
   if(!D.mostrar||!D.categorias){
-    $("res").innerHTML='<div class="note"><b>Apuração dos votos ainda não liberada.</b> Por enquanto o painel mostra só o comparecimento. Os resultados aparecem aqui depois do encerramento da primeira rodada.</div>';
+    $("res").innerHTML='<div class="note"><b>Apuração dos votos ainda não liberada.</b> Por enquanto o painel mostra só o total de participações. Os resultados aparecem aqui depois do encerramento da primeira rodada.</div>';
     return;
   }
   var C=D.categorias;if(cat>=C.length)cat=0;var c=C[cat];
@@ -153,7 +155,7 @@ function draw(){
     else{var o=c.o.slice().sort(function(a,b){return pz[b]-pz[a]});var m=pz[o[0]];
       body=o.map(function(n){return '<div class="li'+(pz[n]&&pz[n]===m?' top':'')+'"><span>'+esc(nice(n))+'</span><b>'+pz[n]+'</b></div>'}).join("")}
     return '<div class="zr"><h3><span class="k">Zona '+(i+1)+'</span><br>'+esc(z.nome)+'</h3>'+body+'</div>'}).join("")+'</div>';
-  $("res").innerHTML=tabs+rank+zr;
+  $("res").innerHTML=tabs+rank+(D.publica?"":zr);
 }
 $("res").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;cat=+b.dataset.i;draw()});
 function load(){google.script.run.withSuccessHandler(function(d){D=d;draw()}).withFailureHandler(function(){$("upd").textContent="Sem conexão. Tentando de novo…"}).apuracao()}
