@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apuração · Melhores do Ano QALF</title>
+<meta name="description" content="Painel de apuração por zona dos Melhores do Ano QALF.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../shim.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#120a06;--panel:#1e110b;--line:#dcab5c2e;--ink:#f5ead8;--mut:#c8b39a;--gold:#dcab5c;--gold2:#f3d08c;--ok:#8fd49a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 520px at 50% -8%,#3b1d0f 0,transparent 70%),radial-gradient(600px 600px at -10% 100%,#3a0d1c 0,transparent 60%),radial-gradient(600px 600px at 110% 100%,#0f1a3a 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;color:var(--gold2);line-height:1.1;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+.head{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:20px;align-items:center}
+.head img{width:100%;border-radius:12px;border:1px solid #dcab5c55}
+.head h1{font-size:clamp(26px,4vw,40px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2);font-weight:600;font-size:13px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.chip.off i{background:#ff8f8f;box-shadow:none}
+@media(max-width:640px){.head{grid-template-columns:1fr}}
+.sec{margin-top:30px}
+.sec>h2{font-size:clamp(20px,2.6vw,26px);margin-bottom:12px}
+.big{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big .n{font:700 clamp(34px,6vw,52px)/1 Montserrat,sans-serif;color:var(--gold2)}
+.big .n small{font-size:.45em;color:var(--mut);font-weight:500}
+.track{height:10px;border-radius:10px;background:#ffffff14;overflow:hidden;margin-top:12px}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#a8742c,var(--gold2));transition:width .6s}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.z{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.z .k{font-size:12px;color:var(--mut)}
+.z .nm{font-weight:700;margin:2px 0 6px}
+.z .v{font-size:14px;color:var(--mut)}
+.z .v b{color:var(--gold2);font-size:18px}
+.z .track{height:6px;margin-top:8px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.tab{flex:none;scroll-snap-align:start;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:600 14px Montserrat,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:linear-gradient(180deg,var(--gold2),#c48b3c);color:#1a0d06;border:0}
+.rank{display:grid;gap:10px;margin-top:14px}
+.r{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 10px}
+.r.lead{border-color:var(--gold2);box-shadow:0 0 24px #f3b85c33}
+.ph{width:56px;height:56px;border-radius:50%;overflow:hidden;position:relative;border:1px solid var(--gold)}
+.ph img{position:absolute;width:170%;height:170%;left:-35%;top:-20%;max-width:none}
+.r .nm{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:17px}
+.r .track{height:8px;margin-top:6px}
+.r .num{text-align:right;white-space:nowrap}
+.r .num b{font-size:22px;color:var(--gold2)}
+.r .num span{display:block;font-size:13px;color:var(--mut)}
+.zres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.zr{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.zr h3{font-size:16px;margin-bottom:8px}
+.zr .k{font-size:12px;color:var(--mut);font-family:Montserrat,sans-serif;font-weight:500}
+.li{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px;padding:4px 0;border-top:1px solid #ffffff0d}
+.li:first-of-type{border-top:0}
+.li b{color:var(--gold2)}
+.li.top span{color:var(--gold2);font-weight:700}
+.sig{color:var(--mut);font-size:14px}
+.note{background:#3a1d0f66;border:1px solid #dcab5c44;border-radius:12px;padding:14px 16px;color:var(--mut)}
+.note b{color:var(--ink)}
+.foot{margin-top:30px;color:var(--mut);font-size:13px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <img id="art" alt="Melhores do Ano QALF">
+    <div>
+      <h1>Apuração · Melhores do Ano 2026</h1>
+      <div class="meta"><span class="chip" id="status"><i></i><span>Carregando…</span></span><span id="upd"></span></div>
+    </div>
+  </header>
+
+  <section class="sec">
+    <h2>Comparecimento</h2>
+    <div class="big">
+      <div class="n" id="tot">–</div>
+      <div class="track"><i id="totBar" style="width:0"></i></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Zonas eleitorais</h2>
+    <div class="zgrid" id="zonas"></div>
+  </section>
+
+  <section class="sec" id="resSec">
+    <h2>Votos por categoria</h2>
+    <div id="res"></div>
+  </section>
+
+  <p class="foot">Voto secreto: o painel mostra totais por zona, nunca quem votou em quem. Atualiza sozinho a cada 30 segundos.</p>
+</main>
+
+<script>
+window.__main=function(){
+var IMG=window.IMG||{};
+document.getElementById("art").src=IMG.campanha||"";
+var ALIAS={"FRANCIELLE":"Franciele"};
+function key(n){return n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()}).replace(/ /g,"_")}
+function img(n){return IMG[ALIAS[n]||key(n)]||""}
+function nice(n){return String(n).toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pct(a,b){return b?Math.round(a/b*100):0}
+function $(id){return document.getElementById(id)}
+var D=null,cat=0;
+function draw(){
+  if(!D)return;
+  var st=$("status");st.className="chip"+(D.aberta?"":" off");
+  st.querySelector("span").textContent=D.aberta?"Votação aberta":"Votação encerrada";
+  $("upd").textContent="Atualizado em "+D.atualizado;
+  $("tot").innerHTML=esc(D.votaram)+' <small>de '+esc(D.aptos)+' eleitores votaram · '+pct(D.votaram,D.aptos)+'%</small>';
+  $("totBar").style.width=pct(D.votaram,D.aptos)+"%";
+  $("zonas").innerHTML=D.zonas.map(function(z,i){
+    return '<div class="z"><div class="k">Zona '+(i+1)+'</div><div class="nm">'+esc(z.nome)+'</div><div class="v"><b>'+z.votaram+'</b> de '+z.aptos+' votaram</div><div class="track"><i style="width:'+pct(z.votaram,z.aptos)+'%"></i></div></div>';
+  }).join("");
+  if(!D.mostrar||!D.categorias){
+    $("res").innerHTML='<div class="note"><b>Apuração dos votos ainda não liberada.</b> Por enquanto o painel mostra só o comparecimento. Os votos de cada indicado aparecem aqui quando a organização liberar a apuração.</div>';
+    return;
+  }
+  var C=D.categorias;if(cat>=C.length)cat=0;var c=C[cat];
+  var tabs='<div class="tabs" role="tablist">'+C.map(function(x,i){return '<button class="tab" role="tab" aria-selected="'+(i===cat)+'" data-i="'+i+'">'+esc(x.t)+'</button>'}).join("")+'</div>';
+  var tot=c.o.reduce(function(s,n){return s+c.total[n]},0);
+  var ord=c.o.slice().sort(function(a,b){return c.total[b]-c.total[a]});
+  var max=c.total[ord[0]]||0;
+  var rank='<div class="rank">'+ord.map(function(n){var v=c.total[n];
+    return '<div class="r'+(v&&v===max?' lead':'')+'"><span class="ph"><img src="'+img(n)+'" alt=""></span><div><div class="nm">'+esc(nice(n))+'</div><div class="track"><i style="width:'+(max?v/max*100:0)+'%"></i></div></div><div class="num"><b>'+v+'</b><span>'+pct(v,tot)+'%</span></div></div>'}).join("")+'</div>';
+  var zr='<h2 style="font-size:20px;margin-top:26px">'+esc(c.t)+' por zona</h2><div class="zres">'+D.zonas.map(function(z,i){
+    var pz=c.porZona[z.nome];
+    var body;
+    if(!z.votaram)body='<p class="sig">Nenhum voto ainda.</p>';
+    else if(!pz)body='<p class="sig">🔒 Poucos votos nesta zona. Para proteger o sigilo, eles contam só no total.</p>';
+    else{var o=c.o.slice().sort(function(a,b){return pz[b]-pz[a]});var m=pz[o[0]];
+      body=o.map(function(n){return '<div class="li'+(pz[n]&&pz[n]===m?' top':'')+'"><span>'+esc(nice(n))+'</span><b>'+pz[n]+'</b></div>'}).join("")}
+    return '<div class="zr"><h3><span class="k">Zona '+(i+1)+'</span><br>'+esc(z.nome)+'</h3>'+body+'</div>'}).join("")+'</div>';
+  $("res").innerHTML=tabs+rank+zr;
+}
+$("res").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;cat=+b.dataset.i;draw()});
+function load(){google.script.run.withSuccessHandler(function(d){D=d;draw()}).withFailureHandler(function(){$("upd").textContent="Sem conexão. Tentando de novo…"}).apuracao()}
+load();setInterval(load,30000);
+};
+</script>
+<script>
+fetch(API+"?api=imagens",{credentials:"omit"}).then(function(r){return r.json()}).then(function(j){window.IMG=j}).catch(function(){}).then(function(){window.__main()});
+</script>
+</body>
+</html>
